@@ -171,12 +171,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction-to-ggplot2" id="toc-introduction-to-ggplot2" class="nav-link active" data-scroll-target="#introduction-to-ggplot2">Introduction to <code>ggplot2</code></a>
+  <li><a href="#data-perturbation-methods" id="toc-data-perturbation-methods" class="nav-link active" data-scroll-target="#data-perturbation-methods">Data Perturbation Methods</a>
   <ul class="collapse">
-  <li><a href="#what-is-ggplot2" id="toc-what-is-ggplot2" class="nav-link" data-scroll-target="#what-is-ggplot2">What is <code>ggplot2</code>?</a></li>
-  <li><a href="#how-to-use-ggplot2" id="toc-how-to-use-ggplot2" class="nav-link" data-scroll-target="#how-to-use-ggplot2">How to use <code>ggplot2</code></a></li>
+  <li><a href="#toy-example-accommodation-establishments-data" id="toc-toy-example-accommodation-establishments-data" class="nav-link" data-scroll-target="#toy-example-accommodation-establishments-data">Toy Example: Accommodation Establishments Data</a></li>
+  <li><a href="#preparing-the-data" id="toc-preparing-the-data" class="nav-link" data-scroll-target="#preparing-the-data">Preparing the Data</a></li>
+  <li><a href="#defining-sdc-roles" id="toc-defining-sdc-roles" class="nav-link" data-scroll-target="#defining-sdc-roles">Defining SDC Roles</a></li>
+  <li><a href="#creating-the-sdc-object" id="toc-creating-the-sdc-object" class="nav-link" data-scroll-target="#creating-the-sdc-object">Creating the SDC Object</a></li>
+  <li><a href="#handling-direct-identifiers" id="toc-handling-direct-identifiers" class="nav-link" data-scroll-target="#handling-direct-identifiers">Handling Direct Identifiers</a></li>
+  <li><a href="#assessing-disclosure-risk" id="toc-assessing-disclosure-risk" class="nav-link" data-scroll-target="#assessing-disclosure-risk">Assessing Disclosure Risk</a>
+  <ul class="collapse">
+  <li><a href="#global-and-individual-risk" id="toc-global-and-individual-risk" class="nav-link" data-scroll-target="#global-and-individual-risk">Global and Individual Risk</a></li>
+  <li><a href="#k-anonymity" id="toc-k-anonymity" class="nav-link" data-scroll-target="#k-anonymity"><em>k</em>-Anonymity</a></li>
+  <li><a href="#risky-combinations-of-key-variables" id="toc-risky-combinations-of-key-variables" class="nav-link" data-scroll-target="#risky-combinations-of-key-variables">Risky Combinations of Key Variables</a></li>
   </ul></li>
-  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#global-recoding" id="toc-global-recoding" class="nav-link" data-scroll-target="#global-recoding">Global Recoding</a></li>
+  <li><a href="#record-swapping" id="toc-record-swapping" class="nav-link" data-scroll-target="#record-swapping">Record Swapping</a></li>
+  <li><a href="#record-swapping-1" id="toc-record-swapping-1" class="nav-link" data-scroll-target="#record-swapping-1">Record swapping</a></li>
+  <li><a href="#evaluating-the-impact-of-record-swapping" id="toc-evaluating-the-impact-of-record-swapping" class="nav-link" data-scroll-target="#evaluating-the-impact-of-record-swapping">Evaluating the Impact of Record Swapping</a></li>
+  <li><a href="#microaggregation" id="toc-microaggregation" class="nav-link" data-scroll-target="#microaggregation">Microaggregation</a></li>
+  <li><a href="#local-suppression" id="toc-local-suppression" class="nav-link" data-scroll-target="#local-suppression">Local Suppression</a></li>
+  <li><a href="#extracting-the-protected-dataset" id="toc-extracting-the-protected-dataset" class="nav-link" data-scroll-target="#extracting-the-protected-dataset">Extracting the Protected Dataset</a></li>
+  <li><a href="#checking-aggregate-preservation" id="toc-checking-aggregate-preservation" class="nav-link" data-scroll-target="#checking-aggregate-preservation">Checking Aggregate Preservation</a>
+  <ul class="collapse">
+  <li><a href="#comparison-of-means" id="toc-comparison-of-means" class="nav-link" data-scroll-target="#comparison-of-means">Comparison of Means</a></li>
+  <li><a href="#comparison-of-correlations" id="toc-comparison-of-correlations" class="nav-link" data-scroll-target="#comparison-of-correlations">Comparison of Correlations</a></li>
+  </ul></li>
+  </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/edit/main/chapters/chapter1.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/blob/main/chapters/chapter1.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -186,41 +206,773 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<section id="introduction-to-ggplot2" class="level1">
-<h1>Introduction to <code>ggplot2</code></h1>
-<section id="what-is-ggplot2" class="level2">
-<h2 class="anchored" data-anchor-id="what-is-ggplot2">What is <code>ggplot2</code>?</h2>
-<p><code>ggplot2</code> is an amazing package for data visualisation.</p>
-</section>
-<section id="how-to-use-ggplot2" class="level2">
-<h2 class="anchored" data-anchor-id="how-to-use-ggplot2">How to use <code>ggplot2</code></h2>
-<p>Here is a code snippet to produce a beautiful plot done with <code>ggplot2</code>.</p>
+<section id="data-perturbation-methods" class="level1">
+<h1>Data Perturbation Methods</h1>
+<p>The content of this chapter is based on the <a href="https://sdctools.github.io/HandbookSDC/Handbook-on-Statistical-Disclosure-Control.pdf"><em>Handbook on Statistical Disclosure Control</em></a> by the Center of Excellence SDC (co-funded by the EU).</p>
+<p><strong>Authors of the Handbook</strong><br>
+Anco Hundepool, Josep Domingo-Ferrer, Luisa Franconi, Sarah Giessing, Rainer Lenz, Jane Naylor, Eric Schulte Nordholt, Giovanni Seri, Peter-Paul De Wolf, Reinhard Tent, Andrzej Młodak, Johannes Gussenbauer, Kamil Wilak.</p>
+<p>Practical implementation is supported by the R package <a href="https://cran.r-project.org/package=sdcMicro"><strong>sdcMicro</strong></a> available on CRAN.</p>
+<p><strong>Main developers of sdcMicro</strong><br>
+Matthias Templ, Bernhard Meindl, Alexander Kowarik, Johannes Gussenbauer, Organisation for Economic Co-operation and Development (OECD), Statistics Netherlands, Pascal Heus.</p>
+<p>A useful practical resource is the <a href="https://sdcpractice.readthedocs.io/en/latest/index.html">sdcMicro Practice Guide</a>, which includes case studies on producing SUF and PUF versions of household survey data.</p>
+<p>This chapter demonstrates practical data perturbation techniques using the <strong>sdcMicro</strong> package in R. We work with a toy dataset on accommodation establishments.</p>
+<section id="toy-example-accommodation-establishments-data" class="level2">
+<h2 class="anchored" data-anchor-id="toy-example-accommodation-establishments-data">Toy Example: Accommodation Establishments Data</h2>
+<p>We use a dataset containing information about accommodation establishments. The data can be loaded as follows:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sdcMicro)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>iris <span class="ot">&lt;-</span> iris</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(iris) <span class="sc">+</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">x =</span> Sepal.Length, <span class="at">y =</span> Petal.Length, <span class="at">color =</span> Species))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"resources/Tourists_SDC.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>And here is the amazing result.</p>
+<p>Dataset consists of the following variables:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>regon</code></td>
+<td>Identifier (already anonymised / fake)</td>
+</tr>
+<tr class="even">
+<td><code>voivodeship</code></td>
+<td>NUTS-2 region code</td>
+</tr>
+<tr class="odd">
+<td><code>county</code></td>
+<td>NUTS-3 / LAU code</td>
+</tr>
+<tr class="even">
+<td><code>municipality</code></td>
+<td>Municipality code</td>
+</tr>
+<tr class="odd">
+<td><code>object_type</code></td>
+<td>Type of accommodation establishment (e.g.&nbsp;hotel)</td>
+</tr>
+<tr class="even">
+<td><code>tourists</code></td>
+<td>Total number of tourists</td>
+</tr>
+<tr class="odd">
+<td><code>foreign_tourists</code></td>
+<td>Number of foreign tourists (≤ <code>tourists</code>)</td>
+</tr>
+<tr class="even">
+<td><code>refugees</code></td>
+<td>Whether the establishment hosts refugees (<code>Yes</code> / <code>No</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>weight</code></td>
+<td>Sample weight</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="preparing-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-the-data">Preparing the Data</h2>
+<p>Most functions in <strong>sdcMicro</strong> expect categorical variables to be stored as factors. We therefore convert character variables to factors:</p>
 <div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">voivodeship   =</span> <span class="fu">factor</span>(voivodeship),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">county        =</span> <span class="fu">factor</span>(county),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">municipality  =</span> <span class="fu">factor</span>(municipality),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">object_type   =</span> <span class="fu">factor</span>(object_type),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">refugees      =</span> <span class="fu">factor</span>(refugees)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Alternatively, all character columns can be converted at once:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.character), as.factor))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="defining-sdc-roles" class="level2">
+<h2 class="anchored" data-anchor-id="defining-sdc-roles">Defining SDC Roles</h2>
+<p>Before creating an SDC object, we must assign roles to the variables:</p>
+<ul>
+<li><strong>Key variables</strong> (quasi-identifiers) – variables that an attacker may use for re-identification</li>
+<li><strong>Numerical variables</strong> – continuous variables that may need special treatment</li>
+<li><strong>Sensitive variables</strong> – variables containing confidential information (relevant for measures such as ℓ-diversity)</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>key_vars  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"voivodeship"</span>, <span class="st">"county"</span>, <span class="st">"municipality"</span>, <span class="st">"object_type"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>num_vars  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tourists"</span>, <span class="st">"foreign_tourists"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sens_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"refugees"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Practical advice
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>At the beginning of an SDC project it is often useful to remove variables that have very low importance for the intended analyses. Neither perturbation nor synthetic data generation will make uninformative variables useful.</p>
+</div>
+</div>
+</section>
+<section id="creating-the-sdc-object" class="level2">
+<h2 class="anchored" data-anchor-id="creating-the-sdc-object">Creating the SDC Object</h2>
+<p>The central object in <strong>sdcMicro</strong> stores the original data, the manipulated data, and all risk and utility measures:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">createSdcObj</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">dat         =</span> data,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars     =</span> key_vars,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">numVars     =</span> num_vars,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">sensibleVar =</span> sens_vars,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">excludeVars =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">weightVar   =</span> <span class="st">"weight"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed        =</span> <span class="dv">12345</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Variables that are neither key variables, numerical variables nor sensitive variables do not need to be declared. They can also be excluded at this stage via the <code>excludeVars</code> argument.</p>
+</section>
+<section id="handling-direct-identifiers" class="level2">
+<h2 class="anchored" data-anchor-id="handling-direct-identifiers">Handling Direct Identifiers</h2>
+<p>Even if an identifier has already been anonymised, it is good practice to replace it with a newly generated artificial identifier and then remove the original one:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">createNewID</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj     =</span> sdc,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">newID   =</span> <span class="st">"artificial_id"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">withinVar =</span> <span class="cn">NULL</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">removeDirectID</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj =</span> sdc,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">var =</span> <span class="st">"regon"</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="assessing-disclosure-risk" class="level2">
+<h2 class="anchored" data-anchor-id="assessing-disclosure-risk">Assessing Disclosure Risk</h2>
+<section id="global-and-individual-risk" class="level3">
+<h3 class="anchored" data-anchor-id="global-and-individual-risk">Global and Individual Risk</h3>
+<p>When an SDC object is created, <strong>sdcMicro</strong> automatically estimates both individual and global re-identification risks:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>baseline_risk <span class="ot">&lt;-</span> sdc<span class="sc">@</span>risk<span class="sc">$</span>global</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>baseline_risk<span class="sc">$</span>risk      <span class="co"># average individual risk</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.06245852</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>baseline_risk<span class="sc">$</span>risk_ER   <span class="co"># expected number of re-identifications (risk × N)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 868.111</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>baseline_risk<span class="sc">$</span>max_risk  <span class="co"># highest individual risk</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.01</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>baseline_risk<span class="sc">$</span>threshold <span class="co"># threshold used for risk flagging</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.01449275</code></pre>
+</div>
+</div>
+<p>Individual risks can be inspected in more detail:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(sdc<span class="sc">@</span>risk<span class="sc">$</span>individual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           risk fk Fk
+[1,] 0.23978953  1 11
+[2,] 0.04347826  3 33
+[3,] 0.04347826  3 33
+[4,] 0.01785714  6 66
+[5,] 0.01785714  6 66
+[6,] 0.02941176  4 44</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sdc<span class="sc">@</span>risk<span class="sc">$</span>individual[, <span class="st">"risk"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0002736 0.0036101 0.0192308 0.0624585 0.0826841 0.2558428 </code></pre>
+</div>
+</div>
+<p>A histogram of individual risks usually reveals a long right tail that needs attention:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(sdc<span class="sc">@</span>risk<span class="sc">$</span>individual[, <span class="st">"risk"</span>],</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Individual risk"</span>,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="chapter1_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="chapter1_files/figure-html/hist-risk-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 </section>
+<section id="k-anonymity" class="level3">
+<h3 class="anchored" data-anchor-id="k-anonymity"><em>k</em>-Anonymity</h3>
+<p>We check how many records violate 3-anonymity under two different scenarios.</p>
+<p><strong>Unweighted (more conservative)</strong> – suitable for census data or when an attacker may know that a particular unit is present in the dataset:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>baseline_k3 <span class="ot">&lt;-</span> <span class="fu">kAnon_violations</span>(sdc, <span class="at">weighted =</span> <span class="cn">FALSE</span>, <span class="at">k =</span> <span class="dv">3</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>baseline_k3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5138
+attr(,"k")
+[1] 3
+attr(,"weighted")
+[1] FALSE</code></pre>
+</div>
+</div>
+<p><strong>Weighted</strong> – takes sample weights into account and is more appropriate for sample surveys:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>baseline_k3_weighted <span class="ot">&lt;-</span> <span class="fu">kAnon_violations</span>(sdc, <span class="at">weighted =</span> <span class="cn">TRUE</span>, <span class="at">k =</span> <span class="dv">3</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>baseline_k3_weighted</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0
+attr(,"k")
+[1] 3
+attr(,"weighted")
+[1] TRUE</code></pre>
+</div>
+</div>
 </section>
-<section id="conclusion" class="level1">
-<h1>Conclusion</h1>
-<p>Now you know everything on <code>ggplot2</code>.</p>
+<section id="risky-combinations-of-key-variables" class="level3">
+<h3 class="anchored" data-anchor-id="risky-combinations-of-key-variables">Risky Combinations of Key Variables</h3>
+<p>The function <code>riskyCells()</code> identifies combinations of key variables that fall below a chosen frequency threshold:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>risky_before <span class="ot">&lt;-</span> <span class="fu">riskyCells</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj       =</span> <span class="fu">get.sdcMicroObj</span>(sdc, <span class="st">"origData"</span>),</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars   =</span> key_vars,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>),</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">maxDim    =</span> <span class="dv">4</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>risky_before</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            dim1         dim2         dim3        dim4 threshold unsafe_cells
+          &lt;char&gt;       &lt;char&gt;       &lt;char&gt;      &lt;char&gt;     &lt;num&gt;       &lt;char&gt;
+ 1:  voivodeship         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 2:       county         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            3
+ 3: municipality         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            6
+ 4:  object_type         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 5:  voivodeship       county         &lt;NA&gt;        &lt;NA&gt;         3           14
+ 6:  voivodeship municipality         &lt;NA&gt;        &lt;NA&gt;         3          138
+ 7:  voivodeship  object_type         &lt;NA&gt;        &lt;NA&gt;         3           54
+ 8:       county municipality         &lt;NA&gt;        &lt;NA&gt;         3          318
+ 9:       county  object_type         &lt;NA&gt;        &lt;NA&gt;         3          252
+10: municipality  object_type         &lt;NA&gt;        &lt;NA&gt;         3          385
+11:  voivodeship       county municipality        &lt;NA&gt;         3         1235
+12:  voivodeship       county  object_type        &lt;NA&gt;         3         1843
+13:  voivodeship municipality  object_type        &lt;NA&gt;         3         2397
+14:       county municipality  object_type        &lt;NA&gt;         3         3019
+15:  voivodeship       county municipality object_type         3         4591</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="global-recoding" class="level2">
+<h2 class="anchored" data-anchor-id="global-recoding">Global Recoding</h2>
+<p>Global recoding reduces the number of rare categories by merging them. We first examine the frequency distribution of <code>object_type</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(data<span class="sc">$</span>object_type) <span class="sc">%&gt;%</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Freq)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Var1 Freq
+1    12   34
+2    07   44
+3    05   47
+4    06   70
+5    10  113
+6    02  131
+7    15  205
+8    14  208
+9    17  219
+10   16  232
+11   08  325
+12   11  509
+13   03  533
+14   20  705
+15   13  777
+16   19  919
+17   04 1333
+18   09 1389
+19   01 3032
+20   18 3074</code></pre>
+</div>
+</div>
+<p>We then merge rare categories into broader groups. One convenient way is to extract the currently manipulated data, recode it with <strong>dplyr</strong>, and recreate the SDC object:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>data_recoded <span class="ot">&lt;-</span> <span class="fu">extractManipData</span>(sdc) <span class="sc">%&gt;%</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">object_type =</span> <span class="fu">case_when</span>(</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>      object_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"01"</span>)              <span class="sc">~</span> <span class="st">"hotel"</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>      object_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"18"</span>)              <span class="sc">~</span> <span class="st">"guest_rooms"</span>,</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>      object_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"02"</span>, <span class="st">"03"</span>, <span class="st">"04"</span>)  <span class="sc">~</span> <span class="st">"other_hotel_establishment"</span>,</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default                              =</span> <span class="st">"other_establishment"</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">object_type =</span> <span class="fu">factor</span>(object_type))</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">createSdcObj</span>(</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">dat         =</span> data_recoded,</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars     =</span> key_vars,</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">numVars     =</span> num_vars,</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">sensibleVar =</span> sens_vars,</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">weightVar   =</span> <span class="st">"weight"</span>,</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed        =</span> <span class="dv">12345</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After recoding we re-evaluate the risk:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">extractManipData</span>(sdc)<span class="sc">$</span>object_type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+              guest_rooms                     hotel       other_establishment 
+                     3074                      3032                      5796 
+other_hotel_establishment 
+                     1997 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>sdc<span class="sc">@</span>risk<span class="sc">$</span>global</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$risk
+[1] 0.04154062
+
+$risk_ER
+[1] 577.3731
+
+$risk_pct
+[1] 4.154062
+
+$threshold
+[1] 0.01886792
+
+$max_risk
+[1] 0.01</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kAnon_violations</span>(sdc, <span class="at">weighted =</span> <span class="cn">FALSE</span>, <span class="at">k =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3374
+attr(,"k")
+[1] 3
+attr(,"weighted")
+[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kAnon_violations</span>(sdc, <span class="at">weighted =</span> <span class="cn">TRUE</span>,  <span class="at">k =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0
+attr(,"k")
+[1] 3
+attr(,"weighted")
+[1] TRUE</code></pre>
+</div>
+</div>
+<p>Risky combinations can also be re-examined:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>risky_now <span class="ot">&lt;-</span> <span class="fu">riskyCells</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj       =</span> <span class="fu">extractManipData</span>(sdc),</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars   =</span> key_vars,</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">maxDim    =</span> <span class="dv">4</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>risky_now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            dim1         dim2         dim3        dim4 threshold unsafe_cells
+          &lt;char&gt;       &lt;char&gt;       &lt;char&gt;      &lt;char&gt;     &lt;num&gt;       &lt;char&gt;
+ 1:  voivodeship         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 2:       county         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            3
+ 3: municipality         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            6
+ 4:  object_type         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 5:  voivodeship       county         &lt;NA&gt;        &lt;NA&gt;         3           14
+ 6:  voivodeship municipality         &lt;NA&gt;        &lt;NA&gt;         3          138
+ 7:  voivodeship  object_type         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 8:       county municipality         &lt;NA&gt;        &lt;NA&gt;         3          318
+ 9:       county  object_type         &lt;NA&gt;        &lt;NA&gt;         3           50
+10: municipality  object_type         &lt;NA&gt;        &lt;NA&gt;         3           68
+11:  voivodeship       county municipality        &lt;NA&gt;         3         1235
+12:  voivodeship       county  object_type        &lt;NA&gt;         3          568
+13:  voivodeship municipality  object_type        &lt;NA&gt;         3          935
+14:       county municipality  object_type        &lt;NA&gt;         3         1453
+15:  voivodeship       county municipality object_type         3         2986</code></pre>
+</div>
+</div>
+</section>
+<section id="record-swapping" class="level2">
+<h2 class="anchored" data-anchor-id="record-swapping">Record Swapping</h2>
+<p>Record swapping exchanges selected variables between records that violate <em>k</em>-anonymity. A hierarchical (geography-targeted) version is particularly useful:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>dat_for_swap <span class="ot">&lt;-</span> <span class="fu">extractManipData</span>(sdc)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>dat_swapped <span class="ot">&lt;-</span> <span class="fu">recordSwap</span>(</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data              =</span> dat_for_swap,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">hid               =</span> <span class="st">"artificial_id"</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">hierarchy         =</span> <span class="fu">c</span>(<span class="st">"voivodeship"</span>, <span class="st">"county"</span>, <span class="st">"municipality"</span>, <span class="st">"object_type"</span>),</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">similar           =</span> <span class="st">"object_type"</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">risk_variables    =</span> <span class="st">"refugees"</span>,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">swaprate          =</span> <span class="fl">0.25</span>,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">k_anonymity       =</span> <span class="dv">15</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">return_swapped_id =</span> <span class="cn">TRUE</span>,   <span class="co"># useful for later impact analysis</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed              =</span> <span class="dv">12345</span></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Recordswapping was successful!</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Recreate the SDC object with the swapped data</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">createSdcObj</span>(</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dat       =</span> dat_swapped,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars   =</span> key_vars,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">numVars   =</span> num_vars,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">weightVar =</span> <span class="st">"weight"</span>,</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed      =</span> <span class="dv">12345</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After swapping, risk measures should again be recomputed to verify the improvement.</p>
+</section>
+<section id="record-swapping-1" class="level2">
+<h2 class="anchored" data-anchor-id="record-swapping-1">Record swapping</h2>
+<p>To assess to what extent data was swapped, we can do the following exercise: each time geo data was swapped, we replace it with <code>NA</code>. Then we can calculate disclosure risk based on that counterfactual scenario.</p>
+<div class="cell">
+<pre><code>##       n n_geo_changed pct_geo_changed voivodeship_changed county_changed
+## 1 13899         10964        78.88337                9942          10488
+##   municipality_changed
+## 1                 9976</code></pre>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 18%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">n_geo_changed</th>
+<th style="text-align: right;">pct_geo_changed</th>
+<th style="text-align: right;">voivodeship_changed</th>
+<th style="text-align: right;">county_changed</th>
+<th style="text-align: right;">municipality_changed</th>
+<th style="text-align: right;">object_type_changed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">13899</td>
+<td style="text-align: right;">10964</td>
+<td style="text-align: right;">78.88337</td>
+<td style="text-align: right;">9942</td>
+<td style="text-align: right;">10488</td>
+<td style="text-align: right;">9976</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="evaluating-the-impact-of-record-swapping" class="level2">
+<h2 class="anchored" data-anchor-id="evaluating-the-impact-of-record-swapping">Evaluating the Impact of Record Swapping</h2>
+<p>After applying record swapping (especially when geographic variables are modified), we can re-estimate the global risk to assess the impact of the method. One useful approach is to create a counterfactual SDC object based on the swapped data and compare risk measures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>sdc_counterfactual<span class="sc">@</span>risk<span class="sc">$</span>global<span class="sc">$</span>risk <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.1e-05</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>risky_counterfactual <span class="ot">&lt;-</span> <span class="fu">riskyCells</span>(</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj       =</span> <span class="fu">extractManipData</span>(sdc_counterfactual),</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars   =</span> key_vars,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>),</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">maxDim    =</span> <span class="dv">4</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>risky_counterfactual</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            dim1         dim2         dim3        dim4 threshold unsafe_cells
+          &lt;char&gt;       &lt;char&gt;       &lt;char&gt;      &lt;char&gt;     &lt;num&gt;       &lt;char&gt;
+ 1:  voivodeship         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            1
+ 2:       county         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 3: municipality         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 4:  object_type         &lt;NA&gt;         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 5:  voivodeship       county         &lt;NA&gt;        &lt;NA&gt;         3            1
+ 6:  voivodeship municipality         &lt;NA&gt;        &lt;NA&gt;         3            1
+ 7:  voivodeship  object_type         &lt;NA&gt;        &lt;NA&gt;         3            1
+ 8:       county municipality         &lt;NA&gt;        &lt;NA&gt;         3            0
+ 9:       county  object_type         &lt;NA&gt;        &lt;NA&gt;         3            0
+10: municipality  object_type         &lt;NA&gt;        &lt;NA&gt;         3            0
+11:  voivodeship       county municipality        &lt;NA&gt;         3            1
+12:  voivodeship       county  object_type        &lt;NA&gt;         3            1
+13:  voivodeship municipality  object_type        &lt;NA&gt;         3            1
+14:       county municipality  object_type        &lt;NA&gt;         3            0
+15:  voivodeship       county municipality object_type         3            1</code></pre>
+</div>
+</div>
+</section>
+<section id="microaggregation" class="level2">
+<h2 class="anchored" data-anchor-id="microaggregation">Microaggregation</h2>
+<p>If some records still violate <em>k</em>-anonymity after record swapping, <strong>microaggregation</strong> can be applied. Microaggregation replaces the values of selected numerical variables with aggregate statistics (usually the mean) computed within clusters of similar records.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">createSdcObj</span>(</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">dat       =</span> dat_swapped,</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">keyVars   =</span> key_vars,</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">numVars   =</span> num_vars,</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">weightVar =</span> <span class="st">"weight"</span>,</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed      =</span> <span class="dv">12345</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">microaggregation</span>(</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj       =</span> sdc,</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> num_vars,</span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">aggr      =</span> <span class="dv">5</span>,          <span class="co"># cluster size</span></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">method    =</span> <span class="st">"rmd"</span>,</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">measure   =</span> <span class="st">"mean"</span></span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Using the mean as the aggregation measure preserves inequalities such as <code>tourists &gt;= foreign_tourists</code>.</p>
+</section>
+<section id="local-suppression" class="level2">
+<h2 class="anchored" data-anchor-id="local-suppression">Local Suppression</h2>
+<p>An alternative (or complementary) approach to record swapping is <strong>local suppression</strong>. This method replaces values of key variables with missing values (<code>NA</code>) in records that belong to risky combinations. The <code>importance</code> argument controls the order in which variables are suppressed (higher values are suppressed later).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>sdc <span class="ot">&lt;-</span> <span class="fu">kAnon</span>(</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">obj        =</span> sdc,</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>),  <span class="co"># order corresponds to key_vars</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k          =</span> <span class="dv">3</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In this example the key variables are <code>voivodeship</code>, <code>county</code>, <code>municipality</code> and <code>object_type</code>. Consequently, <code>municipality</code> is suppressed first (importance = 4), while <code>voivodeship</code> and <code>object_type</code> are suppressed last (importance = 1).</p>
+</section>
+<section id="extracting-the-protected-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="extracting-the-protected-dataset">Extracting the Protected Dataset</h2>
+<p>After all perturbation steps have been applied, the protected microdata can be extracted:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>protected <span class="ot">&lt;-</span> <span class="fu">extractManipData</span>(sdc)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>protected <span class="sc">%&gt;%</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(tourists)) <span class="sc">%&gt;%</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 5%">
+<col style="width: 10%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 13%">
+<col style="width: 5%">
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">voivodeship</th>
+<th style="text-align: left;">county</th>
+<th style="text-align: left;">municipality</th>
+<th style="text-align: left;">object_type</th>
+<th style="text-align: right;">tourists</th>
+<th style="text-align: right;">foreign_tourists</th>
+<th style="text-align: right;">weight</th>
+<th style="text-align: left;">refugees</th>
+<th style="text-align: right;">artificial_id</th>
+<th style="text-align: right;">artificial_id_swapped</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">14</td>
+<td style="text-align: left;">65</td>
+<td style="text-align: left;">038</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">9136.160</td>
+<td style="text-align: right;">371.8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">1232</td>
+<td style="text-align: right;">5474</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">02</td>
+<td style="text-align: left;">08</td>
+<td style="text-align: left;">011</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">9136.160</td>
+<td style="text-align: right;">371.8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">5290</td>
+<td style="text-align: right;">9223</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">14</td>
+<td style="text-align: left;">65</td>
+<td style="text-align: left;">178</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">9136.160</td>
+<td style="text-align: right;">371.8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">5337</td>
+<td style="text-align: right;">5337</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">14</td>
+<td style="text-align: left;">65</td>
+<td style="text-align: left;">108</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">9136.160</td>
+<td style="text-align: right;">371.8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">6724</td>
+<td style="text-align: right;">6724</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">61</td>
+<td style="text-align: left;">029</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">9136.160</td>
+<td style="text-align: right;">371.8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">8198</td>
+<td style="text-align: right;">11291</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">64</td>
+<td style="text-align: left;">011</td>
+<td style="text-align: left;">hotel</td>
+<td style="text-align: right;">7619.549</td>
+<td style="text-align: right;">1334.0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">474</td>
+<td style="text-align: right;">11660</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="checking-aggregate-preservation" class="level2">
+<h2 class="anchored" data-anchor-id="checking-aggregate-preservation">Checking Aggregate Preservation</h2>
+<p>It is important to verify how well key aggregate statistics are preserved after perturbation.</p>
+<section id="comparison-of-means" class="level3">
+<h3 class="anchored" data-anchor-id="comparison-of-means">Comparison of Means</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>original <span class="ot">&lt;-</span> <span class="fu">get.sdcMicroObj</span>(sdc, <span class="st">"origData"</span>)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">variable =</span> <span class="fu">c</span>(<span class="st">"tourists"</span>, <span class="st">"foreign_tourists"</span>),</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">original_mean =</span> <span class="fu">c</span>(</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(original<span class="sc">$</span>tourists, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(original<span class="sc">$</span>foreign_tourists, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">protected_mean =</span> <span class="fu">c</span>(</span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(protected<span class="sc">$</span>tourists, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(protected<span class="sc">$</span>foreign_tourists, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">variable</th>
+<th style="text-align: right;">original_mean</th>
+<th style="text-align: right;">protected_mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tourists</td>
+<td style="text-align: right;">329.7</td>
+<td style="text-align: right;">329.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">foreign_tourists</td>
+<td style="text-align: right;">55.8</td>
+<td style="text-align: right;">55.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="comparison-of-correlations" class="level3">
+<h3 class="anchored" data-anchor-id="comparison-of-correlations">Comparison of Correlations</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>original <span class="sc">%&gt;%</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(tourists, foreign_tourists) <span class="sc">%&gt;%</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(<span class="at">use =</span> <span class="st">"complete.obs"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">tourists</th>
+<th style="text-align: right;">foreign_tourists</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tourists</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.718</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">foreign_tourists</td>
+<td style="text-align: right;">0.718</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>protected <span class="sc">%&gt;%</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(tourists, foreign_tourists) <span class="sc">%&gt;%</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(<span class="at">use =</span> <span class="st">"complete.obs"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">tourists</th>
+<th style="text-align: right;">foreign_tourists</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tourists</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.726</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">foreign_tourists</td>
+<td style="text-align: right;">0.726</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>These checks help evaluate the information loss introduced by the perturbation methods and support the overall risk–utility assessment.</p>
 
 
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->

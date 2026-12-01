@@ -6,12 +6,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Public Statistician 1">
-<meta name="author" content="Public Statistician 2">
-<meta name="dcterms.date" content="2025-05-16">
-<meta name="description" content="This template is a fast starting pack for AIML4OS projects that use R. For Python projects, see this Github repository.">
+<meta name="author" content="Sebastian Wójcik">
+<meta name="dcterms.date" content="2026-12-01">
+<meta name="description" content="This training material has been developed within AIML4OS project.">
 
-<title>Template for WP6 training material – Introduction to ggplot2</title>
+<title>SDC and synthetic data – Introduction to ggplot2</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -51,8 +50,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-261e60fdf64a0e003ec2340fd2db30d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/quarto-contrib/fontawesome6-1.2.0/all.min.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/fontawesome6-1.2.0/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -81,6 +78,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -142,8 +168,21 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-is-this-template" id="toc-what-is-this-template" class="nav-link active" data-scroll-target="#what-is-this-template">What is this template?</a></li>
-  <li><a href="#how-to-use-it" id="toc-how-to-use-it" class="nav-link" data-scroll-target="#how-to-use-it">How to use it?</a></li>
+  <li><a href="#statistical-disclosure-control" id="toc-statistical-disclosure-control" class="nav-link active" data-scroll-target="#statistical-disclosure-control">Statistical Disclosure Control</a>
+  <ul class="collapse">
+  <li><a href="#comparison-of-synthetic-data-and-masked-original-data" id="toc-comparison-of-synthetic-data-and-masked-original-data" class="nav-link" data-scroll-target="#comparison-of-synthetic-data-and-masked-original-data">Comparison of Synthetic Data and Masked Original Data</a></li>
+  <li><a href="#can-synthetic-data-be-safely-published" id="toc-can-synthetic-data-be-safely-published" class="nav-link" data-scroll-target="#can-synthetic-data-be-safely-published">Can Synthetic Data Be Safely Published?</a></li>
+  <li><a href="#key-concepts" id="toc-key-concepts" class="nav-link" data-scroll-target="#key-concepts">Key Concepts</a></li>
+  <li><a href="#the-riskutility-trade-off" id="toc-the-riskutility-trade-off" class="nav-link" data-scroll-target="#the-riskutility-trade-off">The Risk–Utility Trade-off</a></li>
+  <li><a href="#understanding-the-attacker-model" id="toc-understanding-the-attacker-model" class="nav-link" data-scroll-target="#understanding-the-attacker-model">Understanding the Attacker Model</a>
+  <ul class="collapse">
+  <li><a href="#who-is-the-attacker-and-what-is-their-goal" id="toc-who-is-the-attacker-and-what-is-their-goal" class="nav-link" data-scroll-target="#who-is-the-attacker-and-what-is-their-goal">Who is the attacker and what is their goal?</a></li>
+  <li><a href="#what-the-attacker-knows" id="toc-what-the-attacker-knows" class="nav-link" data-scroll-target="#what-the-attacker-knows">What the attacker knows</a></li>
+  <li><a href="#what-the-attacker-is-looking-for" id="toc-what-the-attacker-is-looking-for" class="nav-link" data-scroll-target="#what-the-attacker-is-looking-for">What the attacker is looking for</a></li>
+  </ul></li>
+  <li><a href="#how-disclosure-can-happen-an-example" id="toc-how-disclosure-can-happen-an-example" class="nav-link" data-scroll-target="#how-disclosure-can-happen-an-example">How Disclosure Can Happen – An Example</a></li>
+  <li><a href="#primary-disclosure-risks-in-synthetic-data" id="toc-primary-disclosure-risks-in-synthetic-data" class="nav-link" data-scroll-target="#primary-disclosure-risks-in-synthetic-data">Primary Disclosure Risks in Synthetic Data</a></li>
+  </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/edit/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/blob/main/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/AIML4OS/AIML4OS-template-quarto-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -153,12 +192,12 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Template for WP6 training material</h1>
+<h1 class="title">SDC and synthetic data</h1>
 </div>
 
 <div>
   <div class="description">
-    <p>This template is a fast starting pack for AIML4OS projects that use <code>R</code>. For <code>Python</code> projects, see <a href="https://github.com/InseeFrLab/AIML4OS-template-quarto-python">this <code>Github</code> repository</a>.</p>
+    <p>This training material has been developed within AIML4OS project.</p>
   </div>
 </div>
 
@@ -166,29 +205,20 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-title-meta">
 
     <div>
-    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p><a href="https://github.com/publicstatistician1">Public Statistician 1</a> <a href="mailto:Public.Statistician1@statistics.org" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
-             <p><a href="https://github.com/publicstatistician2">Public Statistician 2</a> <a href="mailto:Public.Statistician2@statistics.org" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+             <p><a href="https://github.com/SebastianWojcik86">Sebastian Wójcik</a> <a href="mailto:s.wojcik@stat.gov.pl" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
           </div>
   </div>
     
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">May 16, 2025</p>
+      <p class="date">December 1, 2026</p>
     </div>
   </div>
   
     
-    <div>
-    <div class="quarto-title-meta-heading">Doi</div>
-    <div class="quarto-title-meta-contents">
-      <p class="doi">
-        <a href="https://doi.org/10.1000/182">10.1000/182</a>
-      </p>
-    </div>
-  </div>
   </div>
   
 
@@ -196,15 +226,197 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="what-is-this-template" class="level1">
-<h1>What is this template?</h1>
-<p>This template is a Quarto Website customized for the AIML4OS project, designed to be used with <i class="fa-brands fa-r-project" aria-label="r-project"></i>.</p>
+<section id="statistical-disclosure-control" class="level1">
+<h1>Statistical Disclosure Control</h1>
+<p>Statistical Disclosure Control (SDC) aims to protect the confidentiality of respondents while preserving the analytical utility of microdata released by National Statistical Institutes (NSIs).</p>
+<p>In general, NSIs release two main types of microdata files:</p>
+<ul>
+<li><strong>Public Use Files (PUF)</strong> – intended for broad public access. PUFs are absolutely anonymised microdata. Because of the strong anonymisation, only selected variables are available usually. Variables with a high degree of subject-related detail may be aggregated. Detailed regional breakdowns can usually not be made based on Public Use Files.</li>
+<li><strong>Scientific Use Files (SUF)</strong> – intended for accredited researchers under more controlled conditions. SUFs are curated, anonymised data sets from scientific research studies. Researchers can use these for reanalysis and secondary analysis under the conditions specified in the data use agreement.</li>
+</ul>
+<p>Microdata for release can be obtained in two principal ways:</p>
+<ol type="1">
+<li><strong>Masking</strong> the original data (perturbation)</li>
+<li><strong>Generating synthetic data</strong></li>
+</ol>
+<section id="comparison-of-synthetic-data-and-masked-original-data" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-synthetic-data-and-masked-original-data">Comparison of Synthetic Data and Masked Original Data</h2>
+<p>The distinction between synthetic data and masked original data is fundamental in statistical disclosure control and privacy-preserving data dissemination. Although both approaches aim to reduce the risk of identifying individuals while maintaining analytical usefulness, they differ substantially in how the released data are created, how closely they relate to the original records, and how privacy protection is achieved. Table X summarises the main characteristics of these two approaches and highlights their respective strengths and limitations.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 34%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature of microdata</th>
+<th>Synthetic data</th>
+<th>Masked original data (perturbation)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data origin</strong></td>
+<td>Generated from a statistical model</td>
+<td>Derived directly from the original microdata</td>
+</tr>
+<tr class="even">
+<td><strong>Relationship to original records</strong></td>
+<td>Records do not necessarily correspond to real units</td>
+<td>Records correspond to real units, but values may be modified</td>
+</tr>
+<tr class="odd">
+<td><strong>Generation / modification</strong></td>
+<td>New values are generated according to a fitted model</td>
+<td>Original values are changed, replaced, aggregated or rearranged</td>
+</tr>
+<tr class="even">
+<td><strong>Typical methods</strong></td>
+<td>Parametric models, Bayesian models, copulas, generative ML</td>
+<td>Noise addition, data swapping, rank swapping, microaggregation, rounding</td>
+</tr>
+<tr class="odd">
+<td><strong>Record structure</strong></td>
+<td>New records can be generated independently</td>
+<td>Original record structure is generally retained</td>
+</tr>
+<tr class="even">
+<td><strong>Relationships between variables</strong></td>
+<td>Reproduced through the statistical model</td>
+<td>May be distorted by the masking procedure</td>
+</tr>
+<tr class="odd">
+<td><strong>Disclosure risk control</strong></td>
+<td>Through the synthesis model and generation process</td>
+<td>Through the choice and strength of the masking method</td>
+</tr>
+<tr class="even">
+<td><strong>Information loss / utility</strong></td>
+<td>Depends on how accurately the model reproduces the original data properties</td>
+<td>Depends on the extent to which original values are modified</td>
+</tr>
+<tr class="odd">
+<td><strong>Record-level information</strong></td>
+<td>May not represent actual individual records</td>
+<td>Usually retains record-level information, although perturbed</td>
+</tr>
+<tr class="even">
+<td><strong>Typical evaluation</strong></td>
+<td>Compare distributions, correlations, models and other statistical properties</td>
+<td>Assess disclosure risk and information loss relative to the original data</td>
+</tr>
+</tbody>
+</table>
+<p>As shown in the table, synthetic data and masked original data represent two different strategies for balancing data confidentiality and analytical utility. Synthetic data are generated from statistical models and may not correspond to actual individuals, with disclosure protection arising from the data generation process itself. In contrast, masked original data retain real records but modify selected values through perturbation techniques such as noise addition, data swapping, or microaggregation. While synthetic data rely on the ability of the synthesis model to reproduce the key statistical properties of the original dataset, masked data preserve much of the original record structure but may distort relationships between variables. Consequently, the usefulness and confidentiality of both data types depend on different factors: model quality in the case of synthetic data, and the type and intensity of masking methods in the case of perturbed original data.</p>
 </section>
-<section id="how-to-use-it" class="level1">
-<h1>How to use it?</h1>
-<p>See <a href="https://aiml4os.github.io/training-material-starting-pack/">this tutorial</a>.</p>
+<section id="can-synthetic-data-be-safely-published" class="level2">
+<h2 class="anchored" data-anchor-id="can-synthetic-data-be-safely-published">Can Synthetic Data Be Safely Published?</h2>
+<p>A common misconception is that synthetic data contains no real people and therefore carries zero disclosure risk. In reality, synthetic data generators can overfit, memorise, or reproduce unique outliers, potentially exposing sensitive information about the underlying records.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Safety Rule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Synthetic data is <strong>not inherently anonymous</strong>. Before public release, it requires rigorous empirical evaluation of the <strong>disclosure risk versus utility trade-off</strong> using standardised SDC metrics.</p>
+</div>
+</div>
+</section>
+<section id="key-concepts" class="level2">
+<h2 class="anchored" data-anchor-id="key-concepts">Key Concepts</h2>
+<p>A microdata set <span class="math inline">\(X\)</span> can be viewed as a file with <span class="math inline">\(n\)</span> records, where each record contains <span class="math inline">\(m\)</span> variables on an individual respondent. These variables fall into four categories:</p>
+<ul>
+<li><strong>Identifiers</strong> – variables that unambiguously identify the respondent (e.g.&nbsp;passport number, social security number).</li>
+<li><strong>Quasi-identifiers (key variables)</strong> – variables that identify the respondent with some degree of ambiguity. A combination of quasi-identifiers may still provide unambiguous identification (e.g.&nbsp;age, gender, postal code, occupation).</li>
+<li><strong>Confidential outcome variables</strong> – variables containing sensitive information (e.g.&nbsp;salary, religion, political affiliation, health condition).</li>
+<li><strong>Non-confidential outcome variables</strong> – variables that do not fall into any of the categories above.</li>
+</ul>
+</section>
+<section id="the-riskutility-trade-off" class="level2">
+<h2 class="anchored" data-anchor-id="the-riskutility-trade-off">The Risk–Utility Trade-off</h2>
+<p>SDC is fundamentally characterised by the trade-off between disclosure risk and data utility. The risk–utility scale has two extremes:</p>
+<ul>
+<li>No data is released → zero disclosure risk, but also zero utility for users.</li>
+<li>Data is released without any treatment → maximum utility, but also maximum disclosure risk.</li>
+</ul>
+<p>The goal of a well-designed SDC process is to find an acceptable balance: maximising utility for end users while keeping disclosure risk at a tolerable level. Any application of SDC methods suppresses or alters values and therefore introduces some <strong>information loss</strong> relative to the original data.</p>
+</section>
+<section id="understanding-the-attacker-model" class="level2">
+<h2 class="anchored" data-anchor-id="understanding-the-attacker-model">Understanding the Attacker Model</h2>
+<section id="who-is-the-attacker-and-what-is-their-goal" class="level3">
+<h3 class="anchored" data-anchor-id="who-is-the-attacker-and-what-is-their-goal">Who is the attacker and what is their goal?</h3>
+<p>The “attacker” is not necessarily a malicious hacker. It can be a curious user, a competitor, or a researcher trying to identify real individuals in a published dataset. The goal is either to re-identify specific people or to infer private, unobserved facts about them.</p>
+</section>
+<section id="what-the-attacker-knows" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-attacker-knows">What the attacker knows</h3>
+<p>Attackers typically possess external background knowledge about a target individual in the form of <strong>quasi-identifiers</strong> (QIDs), such as:</p>
+<ul>
+<li>Demographics (age, gender, postal code, occupation)</li>
+<li>Public records (voter registries, property records, social media profiles)</li>
+</ul>
+</section>
+<section id="what-the-attacker-is-looking-for" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-attacker-is-looking-for">What the attacker is looking for</h3>
+<p>The attacker seeks <strong>sensitive attributes</strong> that are not publicly known, for example:</p>
+<ul>
+<li>Financial information (income, tax brackets, debt status)</li>
+<li>Personal information (health conditions, employment status, legal records)</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Privacy Rule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If an attacker can link known quasi-identifiers to a specific record, they can uncover that individual’s sensitive attributes. A single quasi-identifier is rarely sufficient; a combination of quasi-identifiers often is.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="how-disclosure-can-happen-an-example" class="level2">
+<h2 class="anchored" data-anchor-id="how-disclosure-can-happen-an-example">How Disclosure Can Happen – An Example</h2>
+<p><strong>Step 1 – External knowledge</strong><br>
+An attacker knows their neighbour, Jarosław (male, age 42, academic lecturer and civil servant).</p>
+<p><img src="images/linkedin2.png" class="img-fluid"></p>
+<p><strong>Step 2 – Searching the released data</strong><br>
+The attacker searches a synthetic Labour Force Survey dataset and finds only one record matching those characteristics. The associated income value is then revealed.</p>
+<p><strong>Result</strong>: Successful attribute disclosure.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Defence Goal
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Synthetic data must ensure that even if an attacker searches for a real person’s known background traits, the output does not reliably point to that individual’s true sensitive values.</p>
+</div>
+</div>
+</section>
+<section id="primary-disclosure-risks-in-synthetic-data" class="level2">
+<h2 class="anchored" data-anchor-id="primary-disclosure-risks-in-synthetic-data">Primary Disclosure Risks in Synthetic Data</h2>
+<ol type="1">
+<li><p><strong>Identity disclosure</strong><br>
+An attacker links a synthetic record back to a specific target individual in the population based on known quasi-identifiers.</p></li>
+<li><p><strong>Attribute disclosure</strong><br>
+An attacker infers confidential attributes (e.g.&nbsp;income or diagnosis) of a known individual because synthetic records cluster too tightly around particular feature combinations.</p></li>
+<li><p><strong>Inferential disclosure</strong><br>
+An intruder is able to determine the value of a sensitive characteristic (for example income) with high probability by using a predictive model trained on the released data.</p></li>
+</ol>
 
 
+</section>
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div>CC-BY 4.0</div></div></section></div></main> <!-- /main -->
