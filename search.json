@@ -1,5 +1,117 @@
 [
   {
+    "objectID": "chapters/chapter2.html",
+    "href": "chapters/chapter2.html",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "This chapter demonstrates how to generate synthetic microdata using the synthesizer package by Mark van der Loo. The package is designed to be fast and straightforward to use.\n\n\nWe can generate a synthetic version of the dataset as follows:\n\nlibrary(synthesizer)\n\nset.seed(123)\n\ndata_synth &lt;- synthesize(\n  x       = data,\n  n       = round(0.8 * nrow(data)),  # optional: reduce the size (here to 80%)\n  rankcor = 0.9\n)\n\nThe key parameter is rankcor, which controls how closely the rank correlations (and therefore the multivariate dependence structure) of the original data are preserved in the synthetic data. Higher values produce synthetic data that more closely resembles the original joint distribution, but may also increase disclosure risk.\n\n\n\nEven after synthesis, quasi-identifiers remain potentially risky. Records with rare combinations of key variables can still allow re-identification or attribute disclosure.\n\ndata %&gt;%\n  filter(\n    voivodeship  == \"06\",\n    county       == \"01\",\n    municipality == \"011\",\n    object_type  == \"01\"\n  ) %&gt;%\n  knitr::kable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nregon\nvoivodeship\ncounty\nmunicipality\nobject_type\ntourists\nforeign_tourists\nweight\nrefugees\n\n\n\n\nID2414\n06\n01\n011\n01\n70\n41\n16\nNo\n\n\n\n\n\n\ndata_synth %&gt;%\n  filter(\n    voivodeship  == \"06\",\n    county       == \"01\",\n    municipality == \"011\",\n    object_type  == \"01\"\n  ) %&gt;%\n  knitr::kable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nregon\nvoivodeship\ncounty\nmunicipality\nobject_type\ntourists\nforeign_tourists\nweight\nrefugees\n\n\n\n\nID2396\n06\n01\n011\n01\n70\n42\n16\nNo\n\n\n\n\n\nComparing the original and synthetic records for the same combination of quasi-identifiers helps assess residual risk.\n\n\n\nSynthetic data generators do not automatically respect logical constraints or inequalities present in the original data. A common example is the relationship between total tourists and foreign tourists:\n\nsum(data_synth$foreign_tourists &gt; data_synth$tourists, na.rm = TRUE)\n\n[1] 391\n\n\nAny violations should be detected and, if necessary, corrected in a post-processing step.\n\n\n\nWhen the goal is to produce a Public Use File (PUF) with reduced disclosure risk, the following workflow is recommended:\n\nRemove or replace direct identifiers.\nApply perturbation methods first (global recoding and/or record swapping) on quasi-identifiers. This reduces the risk that the original key variables can be used for linkage attacks.\nGenerate synthetic data from the already perturbed dataset.\nPost-process the synthetic data to restore logical consistency if needed.\n\n\n\nVariables that are deterministic functions of other variables (for example totals that are the sum of components) can cause logical inconsistencies after synthesis. One practical approach is to temporarily remove the derived variable, synthesise the remaining variables, and then recalculate the derived variable afterwards:\n\n# Before synthesis\ndata$domestic_tourists &lt;- data$tourists - data$foreign_tourists\ndata$tourists &lt;- NULL\n\n# After synthesis\ndata_synth$tourists &lt;- data_synth$domestic_tourists + data_synth$foreign_tourists\n\nThis approach helps preserve logical relationships that pure synthesis may otherwise break.\n\n\n\n\nWhile synthetic data offers a flexible way to release microdata, it does not eliminate disclosure risk by itself. Combining classical perturbation methods (recoding, swapping, local suppression) with careful synthesis and thorough risk–utility evaluation remains essential for responsible data release."
+  },
+  {
+    "objectID": "chapters/chapter2.html#creating-synthetic-data",
+    "href": "chapters/chapter2.html#creating-synthetic-data",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "We can generate a synthetic version of the dataset as follows:\n\nlibrary(synthesizer)\n\nset.seed(123)\n\ndata_synth &lt;- synthesize(\n  x       = data,\n  n       = round(0.8 * nrow(data)),  # optional: reduce the size (here to 80%)\n  rankcor = 0.9\n)\n\nThe key parameter is rankcor, which controls how closely the rank correlations (and therefore the multivariate dependence structure) of the original data are preserved in the synthetic data. Higher values produce synthetic data that more closely resembles the original joint distribution, but may also increase disclosure risk."
+  },
+  {
+    "objectID": "chapters/chapter2.html#synthetic-data-is-not-automatically-safe",
+    "href": "chapters/chapter2.html#synthetic-data-is-not-automatically-safe",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "Even after synthesis, quasi-identifiers remain potentially risky. Records with rare combinations of key variables can still allow re-identification or attribute disclosure.\n\ndata %&gt;%\n  filter(\n    voivodeship  == \"06\",\n    county       == \"01\",\n    municipality == \"011\",\n    object_type  == \"01\"\n  ) %&gt;%\n  knitr::kable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nregon\nvoivodeship\ncounty\nmunicipality\nobject_type\ntourists\nforeign_tourists\nweight\nrefugees\n\n\n\n\nID2414\n06\n01\n011\n01\n70\n41\n16\nNo\n\n\n\n\n\n\ndata_synth %&gt;%\n  filter(\n    voivodeship  == \"06\",\n    county       == \"01\",\n    municipality == \"011\",\n    object_type  == \"01\"\n  ) %&gt;%\n  knitr::kable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nregon\nvoivodeship\ncounty\nmunicipality\nobject_type\ntourists\nforeign_tourists\nweight\nrefugees\n\n\n\n\nID2396\n06\n01\n011\n01\n70\n42\n16\nNo\n\n\n\n\n\nComparing the original and synthetic records for the same combination of quasi-identifiers helps assess residual risk."
+  },
+  {
+    "objectID": "chapters/chapter2.html#checking-logical-consistency",
+    "href": "chapters/chapter2.html#checking-logical-consistency",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "Synthetic data generators do not automatically respect logical constraints or inequalities present in the original data. A common example is the relationship between total tourists and foreign tourists:\n\nsum(data_synth$foreign_tourists &gt; data_synth$tourists, na.rm = TRUE)\n\n[1] 391\n\n\nAny violations should be detected and, if necessary, corrected in a post-processing step."
+  },
+  {
+    "objectID": "chapters/chapter2.html#recommended-workflow-for-safer-synthetic-data",
+    "href": "chapters/chapter2.html#recommended-workflow-for-safer-synthetic-data",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "When the goal is to produce a Public Use File (PUF) with reduced disclosure risk, the following workflow is recommended:\n\nRemove or replace direct identifiers.\nApply perturbation methods first (global recoding and/or record swapping) on quasi-identifiers. This reduces the risk that the original key variables can be used for linkage attacks.\nGenerate synthetic data from the already perturbed dataset.\nPost-process the synthetic data to restore logical consistency if needed.\n\n\n\nVariables that are deterministic functions of other variables (for example totals that are the sum of components) can cause logical inconsistencies after synthesis. One practical approach is to temporarily remove the derived variable, synthesise the remaining variables, and then recalculate the derived variable afterwards:\n\n# Before synthesis\ndata$domestic_tourists &lt;- data$tourists - data$foreign_tourists\ndata$tourists &lt;- NULL\n\n# After synthesis\ndata_synth$tourists &lt;- data_synth$domestic_tourists + data_synth$foreign_tourists\n\nThis approach helps preserve logical relationships that pure synthesis may otherwise break."
+  },
+  {
+    "objectID": "chapters/chapter2.html#summary",
+    "href": "chapters/chapter2.html#summary",
+    "title": "Data Synthesising",
+    "section": "",
+    "text": "While synthetic data offers a flexible way to release microdata, it does not eliminate disclosure risk by itself. Combining classical perturbation methods (recoding, swapping, local suppression) with careful synthesis and thorough risk–utility evaluation remains essential for responsible data release."
+  },
+  {
+    "objectID": "index.html#comparison-of-synthetic-data-and-masked-original-data",
+    "href": "index.html#comparison-of-synthetic-data-and-masked-original-data",
+    "title": "SDC and synthetic data",
+    "section": "Comparison of Synthetic Data and Masked Original Data",
+    "text": "Comparison of Synthetic Data and Masked Original Data\nThe distinction between synthetic data and masked original data is fundamental in statistical disclosure control and privacy-preserving data dissemination. Although both approaches aim to reduce the risk of identifying individuals while maintaining analytical usefulness, they differ substantially in how the released data are created, how closely they relate to the original records, and how privacy protection is achieved. Table X summarises the main characteristics of these two approaches and highlights their respective strengths and limitations.\n\n\n\n\n\n\n\n\nFeature of microdata\nSynthetic data\nMasked original data (perturbation)\n\n\n\n\nData origin\nGenerated from a statistical model\nDerived directly from the original microdata\n\n\nRelationship to original records\nRecords do not necessarily correspond to real units\nRecords correspond to real units, but values may be modified\n\n\nGeneration / modification\nNew values are generated according to a fitted model\nOriginal values are changed, replaced, aggregated or rearranged\n\n\nTypical methods\nParametric models, Bayesian models, copulas, generative ML\nNoise addition, data swapping, rank swapping, microaggregation, rounding\n\n\nRecord structure\nNew records can be generated independently\nOriginal record structure is generally retained\n\n\nRelationships between variables\nReproduced through the statistical model\nMay be distorted by the masking procedure\n\n\nDisclosure risk control\nThrough the synthesis model and generation process\nThrough the choice and strength of the masking method\n\n\nInformation loss / utility\nDepends on how accurately the model reproduces the original data properties\nDepends on the extent to which original values are modified\n\n\nRecord-level information\nMay not represent actual individual records\nUsually retains record-level information, although perturbed\n\n\nTypical evaluation\nCompare distributions, correlations, models and other statistical properties\nAssess disclosure risk and information loss relative to the original data\n\n\n\nAs shown in the table, synthetic data and masked original data represent two different strategies for balancing data confidentiality and analytical utility. Synthetic data are generated from statistical models and may not correspond to actual individuals, with disclosure protection arising from the data generation process itself. In contrast, masked original data retain real records but modify selected values through perturbation techniques such as noise addition, data swapping, or microaggregation. While synthetic data rely on the ability of the synthesis model to reproduce the key statistical properties of the original dataset, masked data preserve much of the original record structure but may distort relationships between variables. Consequently, the usefulness and confidentiality of both data types depend on different factors: model quality in the case of synthetic data, and the type and intensity of masking methods in the case of perturbed original data.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#can-synthetic-data-be-safely-published",
+    "href": "index.html#can-synthetic-data-be-safely-published",
+    "title": "SDC and synthetic data",
+    "section": "Can Synthetic Data Be Safely Published?",
+    "text": "Can Synthetic Data Be Safely Published?\nA common misconception is that synthetic data contains no real people and therefore carries zero disclosure risk. In reality, synthetic data generators can overfit, memorise, or reproduce unique outliers, potentially exposing sensitive information about the underlying records.\n\n\n\n\n\n\nImportantSafety Rule\n\n\n\nSynthetic data is not inherently anonymous. Before public release, it requires rigorous empirical evaluation of the disclosure risk versus utility trade-off using standardised SDC metrics.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#key-concepts",
+    "href": "index.html#key-concepts",
+    "title": "SDC and synthetic data",
+    "section": "Key Concepts",
+    "text": "Key Concepts\nA microdata set \\(X\\) can be viewed as a file with \\(n\\) records, where each record contains \\(m\\) variables on an individual respondent. These variables fall into four categories:\n\nIdentifiers – variables that unambiguously identify the respondent (e.g. passport number, social security number).\nQuasi-identifiers (key variables) – variables that identify the respondent with some degree of ambiguity. A combination of quasi-identifiers may still provide unambiguous identification (e.g. age, gender, postal code, occupation).\nConfidential outcome variables – variables containing sensitive information (e.g. salary, religion, political affiliation, health condition).\nNon-confidential outcome variables – variables that do not fall into any of the categories above.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#the-riskutility-trade-off",
+    "href": "index.html#the-riskutility-trade-off",
+    "title": "SDC and synthetic data",
+    "section": "The Risk–Utility Trade-off",
+    "text": "The Risk–Utility Trade-off\nSDC is fundamentally characterised by the trade-off between disclosure risk and data utility. The risk–utility scale has two extremes:\n\nNo data is released → zero disclosure risk, but also zero utility for users.\nData is released without any treatment → maximum utility, but also maximum disclosure risk.\n\nThe goal of a well-designed SDC process is to find an acceptable balance: maximising utility for end users while keeping disclosure risk at a tolerable level. Any application of SDC methods suppresses or alters values and therefore introduces some information loss relative to the original data.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#understanding-the-attacker-model",
+    "href": "index.html#understanding-the-attacker-model",
+    "title": "SDC and synthetic data",
+    "section": "Understanding the Attacker Model",
+    "text": "Understanding the Attacker Model\n\nWho is the attacker and what is their goal?\nThe “attacker” is not necessarily a malicious hacker. It can be a curious user, a competitor, or a researcher trying to identify real individuals in a published dataset. The goal is either to re-identify specific people or to infer private, unobserved facts about them.\n\n\nWhat the attacker knows\nAttackers typically possess external background knowledge about a target individual in the form of quasi-identifiers (QIDs), such as:\n\nDemographics (age, gender, postal code, occupation)\nPublic records (voter registries, property records, social media profiles)\n\n\n\nWhat the attacker is looking for\nThe attacker seeks sensitive attributes that are not publicly known, for example:\n\nFinancial information (income, tax brackets, debt status)\nPersonal information (health conditions, employment status, legal records)\n\n\n\n\n\n\n\nNoteKey Privacy Rule\n\n\n\nIf an attacker can link known quasi-identifiers to a specific record, they can uncover that individual’s sensitive attributes. A single quasi-identifier is rarely sufficient; a combination of quasi-identifiers often is.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#how-disclosure-can-happen-an-example",
+    "href": "index.html#how-disclosure-can-happen-an-example",
+    "title": "SDC and synthetic data",
+    "section": "How Disclosure Can Happen – An Example",
+    "text": "How Disclosure Can Happen – An Example\nStep 1 – External knowledge\nAn attacker knows their neighbour, Jarosław (male, age 42, academic lecturer and civil servant).\n\nStep 2 – Searching the released data\nThe attacker searches a synthetic Labour Force Survey dataset and finds only one record matching those characteristics. The associated income value is then revealed.\nResult: Successful attribute disclosure.\n\n\n\n\n\n\nTipDefence Goal\n\n\n\nSynthetic data must ensure that even if an attacker searches for a real person’s known background traits, the output does not reliably point to that individual’s true sensitive values.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
+    "objectID": "index.html#primary-disclosure-risks-in-synthetic-data",
+    "href": "index.html#primary-disclosure-risks-in-synthetic-data",
+    "title": "SDC and synthetic data",
+    "section": "Primary Disclosure Risks in Synthetic Data",
+    "text": "Primary Disclosure Risks in Synthetic Data\n\nIdentity disclosure\nAn attacker links a synthetic record back to a specific target individual in the population based on known quasi-identifiers.\nAttribute disclosure\nAn attacker infers confidential attributes (e.g. income or diagnosis) of a known individual because synthetic records cluster too tightly around particular feature combinations.\nInferential disclosure\nAn intruder is able to determine the value of a sensitive characteristic (for example income) with high probability by using a predictive model trained on the released data.",
+    "crumbs": [
+      "Introduction"
+    ]
+  },
+  {
     "objectID": "chapters/chapter1.html",
     "href": "chapters/chapter1.html",
     "title": "Data Perturbation Methods",
@@ -147,76 +259,6 @@
     "text": "It is important to verify how well key aggregate statistics are preserved after perturbation.\n\n\n\noriginal &lt;- get.sdcMicroObj(sdc, \"origData\")\n\ndata.frame(\n  variable = c(\"tourists\", \"foreign_tourists\"),\n  original_mean = c(\n    mean(original$tourists, na.rm = TRUE),\n    mean(original$foreign_tourists, na.rm = TRUE)\n  ),\n  protected_mean = c(\n    mean(protected$tourists, na.rm = TRUE),\n    mean(protected$foreign_tourists, na.rm = TRUE)\n  )\n) %&gt;%\n  knitr::kable(digits = 1)\n\n\n\n\nvariable\noriginal_mean\nprotected_mean\n\n\n\n\ntourists\n329.7\n329.7\n\n\nforeign_tourists\n55.8\n55.8\n\n\n\n\n\n\n\n\n\noriginal %&gt;%\n  select(tourists, foreign_tourists) %&gt;%\n  cor(use = \"complete.obs\") %&gt;%\n  knitr::kable(digits = 3)\n\n\n\n\n\ntourists\nforeign_tourists\n\n\n\n\ntourists\n1.000\n0.718\n\n\nforeign_tourists\n0.718\n1.000\n\n\n\n\nprotected %&gt;%\n  select(tourists, foreign_tourists) %&gt;%\n  cor(use = \"complete.obs\") %&gt;%\n  knitr::kable(digits = 3)\n\n\n\n\n\ntourists\nforeign_tourists\n\n\n\n\ntourists\n1.000\n0.726\n\n\nforeign_tourists\n0.726\n1.000\n\n\n\n\n\nThese checks help evaluate the information loss introduced by the perturbation methods and support the overall risk–utility assessment.",
     "crumbs": [
       "Data Perturbation Methods"
-    ]
-  },
-  {
-    "objectID": "index.html#comparison-of-synthetic-data-and-masked-original-data",
-    "href": "index.html#comparison-of-synthetic-data-and-masked-original-data",
-    "title": "SDC and synthetic data",
-    "section": "Comparison of Synthetic Data and Masked Original Data",
-    "text": "Comparison of Synthetic Data and Masked Original Data\nThe distinction between synthetic data and masked original data is fundamental in statistical disclosure control and privacy-preserving data dissemination. Although both approaches aim to reduce the risk of identifying individuals while maintaining analytical usefulness, they differ substantially in how the released data are created, how closely they relate to the original records, and how privacy protection is achieved. Table X summarises the main characteristics of these two approaches and highlights their respective strengths and limitations.\n\n\n\n\n\n\n\n\nFeature of microdata\nSynthetic data\nMasked original data (perturbation)\n\n\n\n\nData origin\nGenerated from a statistical model\nDerived directly from the original microdata\n\n\nRelationship to original records\nRecords do not necessarily correspond to real units\nRecords correspond to real units, but values may be modified\n\n\nGeneration / modification\nNew values are generated according to a fitted model\nOriginal values are changed, replaced, aggregated or rearranged\n\n\nTypical methods\nParametric models, Bayesian models, copulas, generative ML\nNoise addition, data swapping, rank swapping, microaggregation, rounding\n\n\nRecord structure\nNew records can be generated independently\nOriginal record structure is generally retained\n\n\nRelationships between variables\nReproduced through the statistical model\nMay be distorted by the masking procedure\n\n\nDisclosure risk control\nThrough the synthesis model and generation process\nThrough the choice and strength of the masking method\n\n\nInformation loss / utility\nDepends on how accurately the model reproduces the original data properties\nDepends on the extent to which original values are modified\n\n\nRecord-level information\nMay not represent actual individual records\nUsually retains record-level information, although perturbed\n\n\nTypical evaluation\nCompare distributions, correlations, models and other statistical properties\nAssess disclosure risk and information loss relative to the original data\n\n\n\nAs shown in the table, synthetic data and masked original data represent two different strategies for balancing data confidentiality and analytical utility. Synthetic data are generated from statistical models and may not correspond to actual individuals, with disclosure protection arising from the data generation process itself. In contrast, masked original data retain real records but modify selected values through perturbation techniques such as noise addition, data swapping, or microaggregation. While synthetic data rely on the ability of the synthesis model to reproduce the key statistical properties of the original dataset, masked data preserve much of the original record structure but may distort relationships between variables. Consequently, the usefulness and confidentiality of both data types depend on different factors: model quality in the case of synthetic data, and the type and intensity of masking methods in the case of perturbed original data.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#can-synthetic-data-be-safely-published",
-    "href": "index.html#can-synthetic-data-be-safely-published",
-    "title": "SDC and synthetic data",
-    "section": "Can Synthetic Data Be Safely Published?",
-    "text": "Can Synthetic Data Be Safely Published?\nA common misconception is that synthetic data contains no real people and therefore carries zero disclosure risk. In reality, synthetic data generators can overfit, memorise, or reproduce unique outliers, potentially exposing sensitive information about the underlying records.\n\n\n\n\n\n\nImportantSafety Rule\n\n\n\nSynthetic data is not inherently anonymous. Before public release, it requires rigorous empirical evaluation of the disclosure risk versus utility trade-off using standardised SDC metrics.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#key-concepts",
-    "href": "index.html#key-concepts",
-    "title": "SDC and synthetic data",
-    "section": "Key Concepts",
-    "text": "Key Concepts\nA microdata set \\(X\\) can be viewed as a file with \\(n\\) records, where each record contains \\(m\\) variables on an individual respondent. These variables fall into four categories:\n\nIdentifiers – variables that unambiguously identify the respondent (e.g. passport number, social security number).\nQuasi-identifiers (key variables) – variables that identify the respondent with some degree of ambiguity. A combination of quasi-identifiers may still provide unambiguous identification (e.g. age, gender, postal code, occupation).\nConfidential outcome variables – variables containing sensitive information (e.g. salary, religion, political affiliation, health condition).\nNon-confidential outcome variables – variables that do not fall into any of the categories above.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#the-riskutility-trade-off",
-    "href": "index.html#the-riskutility-trade-off",
-    "title": "SDC and synthetic data",
-    "section": "The Risk–Utility Trade-off",
-    "text": "The Risk–Utility Trade-off\nSDC is fundamentally characterised by the trade-off between disclosure risk and data utility. The risk–utility scale has two extremes:\n\nNo data is released → zero disclosure risk, but also zero utility for users.\nData is released without any treatment → maximum utility, but also maximum disclosure risk.\n\nThe goal of a well-designed SDC process is to find an acceptable balance: maximising utility for end users while keeping disclosure risk at a tolerable level. Any application of SDC methods suppresses or alters values and therefore introduces some information loss relative to the original data.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#understanding-the-attacker-model",
-    "href": "index.html#understanding-the-attacker-model",
-    "title": "SDC and synthetic data",
-    "section": "Understanding the Attacker Model",
-    "text": "Understanding the Attacker Model\n\nWho is the attacker and what is their goal?\nThe “attacker” is not necessarily a malicious hacker. It can be a curious user, a competitor, or a researcher trying to identify real individuals in a published dataset. The goal is either to re-identify specific people or to infer private, unobserved facts about them.\n\n\nWhat the attacker knows\nAttackers typically possess external background knowledge about a target individual in the form of quasi-identifiers (QIDs), such as:\n\nDemographics (age, gender, postal code, occupation)\nPublic records (voter registries, property records, social media profiles)\n\n\n\nWhat the attacker is looking for\nThe attacker seeks sensitive attributes that are not publicly known, for example:\n\nFinancial information (income, tax brackets, debt status)\nPersonal information (health conditions, employment status, legal records)\n\n\n\n\n\n\n\nNoteKey Privacy Rule\n\n\n\nIf an attacker can link known quasi-identifiers to a specific record, they can uncover that individual’s sensitive attributes. A single quasi-identifier is rarely sufficient; a combination of quasi-identifiers often is.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#how-disclosure-can-happen-an-example",
-    "href": "index.html#how-disclosure-can-happen-an-example",
-    "title": "SDC and synthetic data",
-    "section": "How Disclosure Can Happen – An Example",
-    "text": "How Disclosure Can Happen – An Example\nStep 1 – External knowledge\nAn attacker knows their neighbour, Jarosław (male, age 42, academic lecturer and civil servant).\n\nStep 2 – Searching the released data\nThe attacker searches a synthetic Labour Force Survey dataset and finds only one record matching those characteristics. The associated income value is then revealed.\nResult: Successful attribute disclosure.\n\n\n\n\n\n\nTipDefence Goal\n\n\n\nSynthetic data must ensure that even if an attacker searches for a real person’s known background traits, the output does not reliably point to that individual’s true sensitive values.",
-    "crumbs": [
-      "Introduction"
-    ]
-  },
-  {
-    "objectID": "index.html#primary-disclosure-risks-in-synthetic-data",
-    "href": "index.html#primary-disclosure-risks-in-synthetic-data",
-    "title": "SDC and synthetic data",
-    "section": "Primary Disclosure Risks in Synthetic Data",
-    "text": "Primary Disclosure Risks in Synthetic Data\n\nIdentity disclosure\nAn attacker links a synthetic record back to a specific target individual in the population based on known quasi-identifiers.\nAttribute disclosure\nAn attacker infers confidential attributes (e.g. income or diagnosis) of a known individual because synthetic records cluster too tightly around particular feature combinations.\nInferential disclosure\nAn intruder is able to determine the value of a sensitive characteristic (for example income) with high probability by using a predictive model trained on the released data.",
-    "crumbs": [
-      "Introduction"
     ]
   }
 ]
